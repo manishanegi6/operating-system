@@ -1,0 +1,30 @@
+
+import os
+
+print("Parent process: PID =", os.getpid())
+
+pid = os.fork()
+
+if pid < 0:
+    print("Fork failed")
+
+elif pid == 0:
+    # Child process
+    print("Child process: PID =", os.getpid(),
+          "Parent PID =", os.getppid())
+
+    print("Child is about to exec 'ls -l'")
+
+    # Execute ls -l command
+    os.execvp("ls", ["ls", "-l"])
+
+else:
+    # Parent process
+    print("Parent waiting for child (PID =", pid, ") to finish...")
+
+    child_pid, status = os.wait()
+
+    if os.WIFEXITED(status):
+        print("Child exited with status", os.WEXITSTATUS(status))
+
+    print("Parent process resumes and exits.")
